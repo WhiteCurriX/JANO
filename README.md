@@ -81,7 +81,8 @@ Edita los archivos en GitHub (icono del lápiz) o súbelos de nuevo y haz commit
 ## Precios publicados
 
 Sin IVA: Profesional 49 € · Equipos 99 € de plantilla + 12 €/persona (1–10), 9 € (11–50), 6 € (51+) · Organizaciones desde 300 €.
-Extras: cambio de datos 5 €/persona · mantenimiento 20 €/año por empresa + 1 €/persona/año · gestión de impresión: imprenta + 15–20 % · logo desde 90 €.
+No incluyen impresión: se entrega el PDF para la imprenta del cliente.
+Extras: cambio de datos 5 €/persona · mantenimiento 20 €/año por empresa + 1 €/persona/año · logo desde 90 €.
 Oferta de lanzamiento: 30 % para los 3 primeros clientes que permitan mostrar su tarjeta como ejemplo.
 Se editan en `index.html`, sección «Planes y precios».
 
