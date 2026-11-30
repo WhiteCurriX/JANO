@@ -1,0 +1,11 @@
+BEGIN:VCARD
+VERSION:3.0
+N:Mendoza;Carlos;;;
+FN:Carlos Mendoza
+ORG:Jano
+TITLE:Director Comercial
+TEL;TYPE=CELL,VOICE:+34600123456
+EMAIL;TYPE=INTERNET,WORK:carlos@janoidentity.es
+URL;TYPE=WORK:https://www.janoidentity.es
+ADR;TYPE=WORK:;;;Sevilla;;;España
+END:VCARD
