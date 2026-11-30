@@ -74,6 +74,16 @@
 
   function measure() {
     vertical = window.innerWidth <= 900;
+    if (sticky && copy) {
+      if (vertical) {
+        var prev = copy.style.transform; copy.style.transform = "";
+        var y = copy.getBoundingClientRect().bottom - sticky.getBoundingClientRect().top;
+        copy.style.transform = prev;
+        sticky.style.setProperty("--split", Math.round(y) + "px");
+      } else {
+        sticky.style.removeProperty("--split");
+      }
+    }
   }
 
   function readScroll() {
@@ -228,6 +238,7 @@
 
   if (story) {
     measure(); dust.resize(); readScroll(); state.p = state.target;
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
     window.addEventListener("resize", function () { measure(); dust.resize(); }, { passive: true });
     if (finePointer) {
       sticky.addEventListener("pointermove", function (e) {

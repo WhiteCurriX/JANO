@@ -587,7 +587,7 @@ h3 { font-size: var(--fs-500); letter-spacing: -0.01em; }
 }
 .story h1 { font-size: var(--fs-800); }
 .story .hero__lead { margin-top: var(--s-5); font-size: var(--fs-500); color: #33405A; }
-.half { width: calc(50% + .5px); }
+.half { width: calc(50% + 1px); }
 @media (max-width: 900px) {
   .is-static .story__paper, .is-static .story__seam { display: none; }
   .is-static .story__sticky { min-height: 0; padding-block: 0; }
@@ -614,3 +614,28 @@ h3 { font-size: var(--fs-500); letter-spacing: -0.01em; }
 .extras dd { margin: 0; font-weight: 700; text-align: right; max-width: 45%; }
 .launch { margin-top: var(--s-5); padding: var(--s-4) var(--s-5); border-left: 3px solid var(--gold-600); background: var(--ivory); border-radius: 0 var(--radius-md) var(--radius-md) 0; max-width: none; }
 @media (max-width: 760px) { .extras dl { grid-template-columns: 1fr; } .extras dd { max-width: 55%; } }
+
+/* ===== Ajustes móvil (v1.1) ===== */
+html, body { overflow-x: clip; }
+.pp { box-shadow: none; }                         /* sin línea en la unión de las dos mitades */
+.extras dl > div { flex-wrap: wrap; }
+.extras dd { white-space: normal; }
+@media (max-width: 760px) {
+  .extras { padding: var(--s-5); }
+  .extras dl > div { display: grid; gap: var(--s-1); }
+  .extras dd { max-width: none; text-align: left; color: var(--text); }
+  .contact__card strong { font-size: clamp(1rem, 4.4vw, 1.375rem); }
+  .contact__card { padding: var(--s-4); }
+  .plan { padding: var(--s-5); }
+}
+@media (max-width: 900px) {
+  /* La mitad «papel» llega justo hasta debajo del texto (el JS mide --split) */
+  .story__paper { inset: 0 0 auto 0; height: var(--split, 50%); }
+  .story__seam { top: var(--split, 50%); }
+  .story__grid { grid-template-rows: auto minmax(0, 1fr); }
+  .story__copy { padding-top: var(--s-6); padding-bottom: var(--s-5); align-self: start; }
+  .story__copy .btn--ghost { display: none; }      /* en móvil queda solo el botón principal */
+  .story__stage { padding-bottom: 12%; }
+  .scene { --w: min(300px, 72vw, 42svh); }
+}
+.btn { text-align: center; line-height: 1.2; padding-block: .55em; }
