@@ -44,14 +44,41 @@
     }
   }
 
-  /* ---------- Vídeo: si el archivo aún no está subido, mostrar aviso ---------- */
+  /* ---------- Vídeo: bucle silencioso; el único control es el sonido ---------- */
   var video = document.querySelector(".video video");
   if (video) {
-    var markMissing = function () { video.closest(".video").classList.add("is-missing"); };
+    var box = video.closest(".video");
     var source = video.querySelector("source");
+    var markMissing = function () { box.classList.add("is-missing"); };
     if (source) source.addEventListener("error", markMissing);
-    video.addEventListener("error", markMissing);
-    if (video.networkState === 3) markMissing(); // NETWORK_NO_SOURCE: el archivo no existe
+    var still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var userPaused = still;
+    video.muted = true;
+    if (still) { video.removeAttribute("autoplay"); video.pause(); }
+
+    var soundBtn = box.querySelector(".video__sound");
+    var soundLabel = box.querySelector(".video__label");
+    if (soundBtn) {
+      soundBtn.addEventListener("click", function () {
+        var on = video.muted;
+        video.muted = !on;
+        if (on) { video.volume = 1; userPaused = false; var pr = video.play(); if (pr && pr.catch) pr.catch(function () {}); }
+        soundBtn.setAttribute("aria-pressed", on ? "true" : "false");
+        soundBtn.setAttribute("aria-label", on ? "Silenciar" : "Activar sonido");
+        soundLabel.textContent = on ? "Silenciar" : "Activar sonido";
+        box.classList.toggle("has-sound", on);
+      });
+    }
+
+    // Ahorra batería y datos: solo se reproduce cuando está a la vista
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          if (e.isIntersecting) { if (!userPaused) { var pr = video.play(); if (pr && pr.catch) pr.catch(function () {}); } }
+          else video.pause();
+        });
+      }, { threshold: 0.25 }).observe(video);
+    }
   }
 
   /* ---------- Formulario (Formspree o similar, sin servidor propio) ---------- */
