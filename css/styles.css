@@ -639,3 +639,9 @@ html, body { overflow-x: clip; }
   .scene { --w: min(300px, 72vw, 42svh); }
 }
 .btn { text-align: center; line-height: 1.2; padding-block: .55em; }
+.legal .wrap { max-width: 780px; }
+.legal h3 { font-size: var(--fs-500); margin: var(--s-5) 0 var(--s-2); }
+.legal p + p, .legal p + ul, .legal ul + p { margin-top: var(--s-3); }
+.legal .updated { color: var(--text-soft); font-size: var(--fs-300); }
+.legal .other { margin-top: var(--s-7); padding-top: var(--s-5); border-top: 1px solid var(--line); font-size: var(--fs-300); }
+.legal li strong, .legal p strong { color: var(--text); }

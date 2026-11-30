@@ -42,7 +42,7 @@ Busca `PENDIENTE` en todos los archivos (en VS Code: Ctrl+Shift+F). En la web se
 |---|---|---|
 | `[PENDIENTE_PLAZOS]` | `index.html`, preguntas frecuentes | Indicar plazos de entrega |
 | `[PENDIENTE_FORMSPREE_ENDPOINT]` | `index.html`, formulario | Ver «Activar el formulario» más abajo |
-| `[PENDIENTE_LEGAL]` | `legal/*.html` | Redactar con un profesional (NIF, dirección, textos) |
+| `[PENDIENTE: NIF]` y dirección | `legal/aviso-legal.html` y `legal/privacidad.html` | Poner NIF y domicilio cuando te des de alta; los textos ya están redactados |
 | `[PENDIENTE_DOMINIO_PROPIO]` | `index.html`, `<head>` | Cambiar las URL de `canonical` y `og:` si hay dominio |
 | `jano-presentacion.mp4` | `assets/` | Subir el vídeo; mientras falte se muestra un aviso con el logo |
 
