@@ -23,7 +23,7 @@ jano/
 │   ├── Jano-WhatsApp.jpg      Imagen para compartir (Open Graph)
 │   └── jano-presentacion.mp4  ← SUBIR (vídeo de Veo, ~10 s)
 ├── ejemplo/
-│   ├── index.html             Tarjeta digital de muestra (Carlos Mendoza)
+│   ├── index.html             Tarjeta digital de muestra (Curro Romero Díaz, Fundador)
 │   ├── tarjeta-imprenta.html  Arte final de muestra
 │   └── contacto.vcf           vCard de muestra
 ├── docs/
@@ -40,7 +40,6 @@ Busca `PENDIENTE` en todos los archivos (en VS Code: Ctrl+Shift+F). En la web se
 
 | Hueco | Dónde | Qué hacer |
 |---|---|---|
-| `[PENDIENTE_PLAZOS]` | `index.html`, preguntas frecuentes | Indicar plazos de entrega |
 | `[PENDIENTE_FORMSPREE_ENDPOINT]` | `index.html`, formulario | Ver «Activar el formulario» más abajo |
 | `[PENDIENTE: NIF]` y dirección | `legal/aviso-legal.html` y `legal/privacidad.html` | Poner NIF y domicilio cuando te des de alta; los textos ya están redactados |
 | `[PENDIENTE_DOMINIO_PROPIO]` | `index.html`, `<head>` | Cambiar las URL de `canonical` y `og:` si hay dominio |

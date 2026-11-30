@@ -1,11 +1,11 @@
 BEGIN:VCARD
 VERSION:3.0
-N:Mendoza;Carlos;;;
-FN:Carlos Mendoza
+N:Romero Díaz;Curro;;;
+FN:Curro Romero Díaz
 ORG:Jano
-TITLE:Director Comercial
-TEL;TYPE=CELL,VOICE:+34600123456
-EMAIL;TYPE=INTERNET,WORK:carlos@janoidentity.es
-URL;TYPE=WORK:https://www.janoidentity.es
+TITLE:Fundador
+TEL;TYPE=CELL,VOICE:+34600221522
+EMAIL;TYPE=INTERNET,WORK:curroromerodiaz@gmail.com
+URL;TYPE=WORK:https://whitecurrix.github.io/JANO
 ADR;TYPE=WORK:;;;Sevilla;;;España
 END:VCARD
