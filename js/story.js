@@ -259,12 +259,15 @@
     if (!reduce.matches) start();
   }
 
-  /* ---------- móvil 3D realista: se carga después, solo con WebGL y movimiento ---------- */
-  if (story && !reduce.matches) {
+  /* ---------- móvil 3D realista: se carga después, solo con WebGL y movimiento ----------
+     «journey-on» se pone ya (antes de cargar nada) para reservar el carril del móvil y evitar saltos. */
+  var hasGL = (function () {
+    try { var c = document.createElement("canvas"); return !!(c.getContext && (c.getContext("webgl2") || c.getContext("webgl"))); }
+    catch (e) { return false; }
+  })();
+  if (story && !reduce.matches && hasGL) root.classList.add("journey-on");
+  if (story && !reduce.matches && hasGL) {
     var loadPhone3d = function () {
-      var test = document.createElement("canvas");
-      var gl = test.getContext && (test.getContext("webgl2") || test.getContext("webgl"));
-      if (!gl) return;
       var sc = document.createElement("script"); sc.src = "js/phone3d.js"; sc.async = true;
       document.body.appendChild(sc);
     };

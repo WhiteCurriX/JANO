@@ -682,7 +682,40 @@ html, body { overflow-x: clip; }
   .has-gsap #proceso .steps h3 { font-size: clamp(1.4rem, 1.2rem + .8vw, 2rem); }
 }
 
-/* Móvil 3D (WebGL): ocupa el escenario y sustituye al de CSS cuando está listo */
-.phone-gl { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; opacity: 0; }
+/* ======================================================================
+   Móvil 3D que acompaña el recorrido (phone3d.js)
+   «journey-on»: WebGL disponible y sin movimiento reducido → se reserva sitio para el móvil
+   ====================================================================== */
+.phone-gl { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 40; opacity: 0; }
 .has-phone3d .phone3d { visibility: hidden; }
 .is-static .phone-gl { display: none; }
+.phone-slot { display: none; }
+/* La demo real hereda el acabado del móvil 3D para que el relevo no se note */
+.has-phone3d .demo__phone { background: linear-gradient(145deg, #3A4668, #1B2440 45%, #2A3554); box-shadow: 0 50px 80px -40px rgba(15, 23, 42, .7), inset 0 0 0 2px rgba(255,255,255,.08); }
+.has-phone3d .demo__phone iframe { border-radius: 32px; box-shadow: 0 0 0 4px #04060B; }
+
+/* Escritorio: carril derecho libre para el móvil en los bloques del recorrido */
+@media (min-width: 901px) {
+  .journey-on #como-funciona .wrap, .journey-on #que-incluye .wrap,
+  .journey-on #para-quien .wrap, .journey-on #proceso .wrap { padding-right: calc(min(38%, 440px) + var(--s-5)); }
+  .journey-on .pieces { grid-template-columns: 1fr; }
+  .journey-on .piece ul { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--s-6); }
+  .journey-on .audience { grid-template-columns: 1fr 1fr; }
+  .journey-on .flow { gap: var(--s-5); }
+  .journey-on .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: var(--s-7); }
+  .journey-on .steps::before, .journey-on .steps[data-progress]::after { display: none; }
+}
+@media (min-width: 901px) and (max-width: 1100px) {
+  .journey-on .piece ul { grid-template-columns: 1fr; }
+}
+
+/* Móvil: el teléfono viaja en un «escenario» fijo arriba de cada bloque */
+@media (max-width: 900px) {
+  .journey-on .phone-slot {
+    display: block; position: sticky; top: var(--header-h); z-index: 3; height: min(46svh, 420px);
+    margin: 0 calc(50% - 50vw) var(--s-6); background: var(--bg);
+  }
+  .journey-on .section--alt .phone-slot { background: var(--bg-alt); }
+  .journey-on .section--dark .phone-slot { background: var(--bg-dark); }
+  .journey-on .phone-slot::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 28px; background: inherit; -webkit-mask: linear-gradient(#000, transparent); mask: linear-gradient(#000, transparent); }
+}

@@ -143,7 +143,8 @@
   if (pieces) {
     var cards = $$(".piece", pieces);
     var mm = gsap.matchMedia();
-    mm.add("(min-width: 961px)", function () {
+    var journey = root.classList.contains("journey-on");   // con el móvil 3D al lado, las piezas van en columna
+    mm.add(journey ? "(min-width: 1px) and (max-width: 0px)" : "(min-width: 961px)", function () {
       var side = [cards[0], cards[2]], feat = cards[1];
       var ptl = gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: { trigger: pieces, start: "top 92%", end: "top 30%", scrub: 1.2 } });
       ptl.fromTo(feat, { y: 160, rotateX: 28, scale: .86, autoAlpha: 0 }, { y: 0, rotateX: 0, scale: 1, autoAlpha: 1, duration: .7, ease: "power2.out" }, 0)
@@ -151,7 +152,7 @@
          .fromTo(side[1], { xPercent: -85, rotateY: -38, rotateZ: 6, scale: .8, autoAlpha: 0 }, { xPercent: 0, rotateY: 0, rotateZ: 0, scale: 1, autoAlpha: 1, duration: 1, ease: "power3.out" }, .25);
       return function () { gsap.set(cards, { clearProps: "transform,opacity,visibility" }); };
     });
-    mm.add("(max-width: 960px)", function () {
+    mm.add(journey ? "(min-width: 1px)" : "(max-width: 960px)", function () {
       cards.forEach(function (c, i) {
         gsap.fromTo(c, { y: 90, rotateX: 22, scale: .94, autoAlpha: 0 }, {
           y: 0, rotateX: 0, scale: 1, autoAlpha: 1, ease: "none",
@@ -224,11 +225,13 @@
      7. EJEMPLO: el móvil se endereza y el vídeo se abre a pantalla
      ====================================================================== */
   var phone = $(".demo__phone");
-  if (phone) {
+  if (phone && !root.classList.contains("journey-on")) {
     gsap.fromTo(phone, { rotateY: -32, rotateX: 12, rotateZ: 4, y: 140, scale: .86 }, {
       rotateY: 0, rotateX: 0, rotateZ: 0, y: 0, scale: 1, ease: "none",
       scrollTrigger: { trigger: phone, start: "top bottom", end: "center 55%", scrub: 1.2 }
     });
+  }
+  if (phone) {
     gsap.from($$(".demo__link", phone.closest(".demo")), {
       x: -50, autoAlpha: 0, stagger: .12, duration: 1.1, ease: EASE,
       scrollTrigger: { trigger: ".demo__links", start: "top 85%", once: true }

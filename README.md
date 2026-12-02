@@ -127,3 +127,11 @@ Copia el vídeo de Gemini (está en tu carpeta de Descargas) a `assets/` con el 
 - **Idea central:** la portada se divide en dos caras, papel y móvil, unidas por una línea dorada. La tarjeta gira una vez al cargar para mostrar las dos caras y luego se puede girar con un botón.
 - **Accesibilidad:** navegación por teclado, foco visible, enlace «Saltar al contenido», contraste AA y respeto a `prefers-reduced-motion`.
 - **Rendimiento:** sin librerías externas. Las animaciones solo usan `transform` y `opacity`.
+
+## Móvil 3D del recorrido
+
+- `js/phone3d.js` se genera desde `src/phone3d/` (modelo, pantalla, guion del scroll y bucle) con `tools/build-phone3d.sh` (esbuild + three.js, licencia MIT).
+- El móvil está hecho con geometría de Three.js (sin modelos externos ni marcas). Un único renderer WebGL acompaña el scroll desde el inicio hasta «Pruébala tú mismo», donde cede el sitio a la demo real (`ejemplo/index.html` en un iframe).
+- La pantalla usa las vistas reales del ejemplo: `assets/escenas/*.webp` se generan con `tools/escenas.js` + `tools/escenas_webp.py` a partir de `ejemplo/` y de la ficha PDF. Los datos del contacto se leen en vivo de `ejemplo/contacto.vcf`. **Si cambian los datos del ejemplo, regenera las escenas.**
+- El guion (qué se ve en cada bloque) está en `src/phone3d/journey.js`.
+- Sin WebGL o con «reducir movimiento» no se carga nada y se queda el móvil de CSS.
