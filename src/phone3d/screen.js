@@ -32,13 +32,9 @@ function prettyTel(t) { return (t || "").replace(/^\+34(\d{3})(\d{2})(\d{2})(\d{
 
 export function createScreen(opts) {
   var CW = opts.width, CH = Math.round(CW * SCREEN.H / SCREEN.W);
-  var canvas = document.createElement("canvas"); canvas.width = CW; canvas.height = CH;
-  var ctx = canvas.getContext("2d");
   var A = {};          // imágenes
   var V = {};          // datos de la vCard
   var info = null;     // posiciones de elementos en la captura de la tarjeta
-  var layer = document.createElement("canvas"); layer.width = CW; layer.height = CH;
-  var lctx = layer.getContext("2d");
 
   function load(base) {
     return Promise.all([
@@ -313,30 +309,25 @@ export function createScreen(opts) {
     });
   };
 
-  /* ---------- composición: escena A → escena B con fundido y desplazamiento ---------- */
-  var last = "";
-  function draw(state) {
-    // state: { a: {id, p}, b: {id, p} | null, t: 0..1 }
-    var sig = JSON.stringify(state, function (k2, v) { return typeof v === "number" ? Math.round(v * 400) / 400 : v; });
-    if (sig === last) return false;
-    last = sig;
-    ctx.globalAlpha = 1; ctx.fillStyle = "#000"; ctx.fillRect(0, 0, CW, CH);
-    var t = state.b ? state.t : 0;
-    if (t < 1) {
-      ctx.save(); ctx.globalAlpha = 1 - t * t;
-      ctx.translate(0, -t * CH * .08);
-      S[state.a.id](ctx, state.a.p || {});
-      ctx.restore();
-    }
-    if (state.b && t > 0) {
-      lctx.clearRect(0, 0, CW, CH);
-      S[state.b.id](lctx, state.b.p || {});
-      ctx.save(); ctx.globalAlpha = sstep(0, 1, t);
-      ctx.drawImage(layer, 0, (1 - t) * CH * .12);
-      ctx.restore();
-    }
-    return true;
+  /* ---------- capas: cada una pinta UNA escena y solo se redibuja si su estado cambia ----------
+     El fundido entre escenas lo hace la GPU (opacidad de la capa superior), así no se
+     recompone ni se vuelve a subir la textura en cada fotograma. */
+  function quant(k2, v) { return typeof v === "number" ? Math.round(v * 300) / 300 : v; }
+  function makeLayer() {
+    var c = document.createElement("canvas"); c.width = CW; c.height = CH;
+    var x = c.getContext("2d"), sig = "";
+    return {
+      canvas: c,
+      set: function (sc) {
+        var s2 = JSON.stringify(sc, quant);
+        if (s2 === sig) return false;
+        sig = s2;
+        x.globalAlpha = 1; x.fillStyle = "#000"; x.fillRect(0, 0, CW, CH);
+        S[sc.id](x, sc.p || {});
+        return true;
+      }
+    };
   }
 
-  return { canvas: canvas, load: load, draw: draw, vcard: function () { return V; } };
+  return { load: load, makeLayer: makeLayer, vcard: function () { return V; } };
 }

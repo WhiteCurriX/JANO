@@ -46,7 +46,7 @@ import { SCRIPT, measureKeys } from "./journey.js";
   var renderer;
   try { renderer = new WebGLRenderer({ canvas: canvas, antialias: !lite, alpha: true, powerPreference: "high-performance" }); }
   catch (e) { root.classList.remove("journey-on"); return; }
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, lite ? 1.5 : 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, lite ? 1.25 : 1.6));
   renderer.outputColorSpace = SRGBColorSpace;
   renderer.toneMapping = NeutralToneMapping;
   renderer.toneMappingExposure = 1.05;
@@ -75,19 +75,29 @@ import { SCRIPT, measureKeys } from "./journey.js";
   var shadow = new Mesh(new PlaneGeometry(1.5, .45), new MeshBasicMaterial({ map: new CanvasTexture(sh), transparent: true, depthWrite: false }));
   shadow.rotation.x = -Math.PI / 2 + .25; scene.add(shadow);
 
-  var screen = createScreen({ width: lite ? 560 : 760, vcfName: "curro-romero-diaz.vcf" });
-  var screenTex = new CanvasTexture(screen.canvas);
-  screenTex.colorSpace = SRGBColorSpace;
-  screenTex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
-  model.screenMat.emissiveMap = screenTex; model.screenMat.needsUpdate = true;
+  var screen = createScreen({ width: lite ? 520 : 680, vcfName: "curro-romero-diaz.vcf" });
+  function layerTex(l) {
+    var t2 = new CanvasTexture(l.canvas); t2.colorSpace = SRGBColorSpace;
+    t2.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+    return t2;
+  }
+  var layerA = screen.makeLayer(), layerB = screen.makeLayer();
+  var texA = layerTex(layerA), texB = layerTex(layerB);
+  model.screenMat.map = texA; model.screenMat.needsUpdate = true;
+  model.screenMatB.map = texB; model.screenMatB.needsUpdate = true;
 
   /* ---------- medidas ---------- */
   var M = { vw: 1, vh: 1, px: 1, keys: [], storyTop: 0, storyEnd: 0, heroX: 0, heroY: 0, heroH: 1, lane: null, header: 72, slots: {} };
   function measure() {
     M.vw = window.innerWidth; M.vh = window.innerHeight;
-    renderer.setSize(M.vw, M.vh, false);
-    camera.aspect = M.vw / M.vh; camera.updateProjectionMatrix();
-    M.px = M.vh / (2 * camera.position.z * Math.tan(MathUtils.degToRad(camera.fov / 2)));
+    // el lienzo mide el alto «grande» del móvil (100lvh): no se deforma al mostrarse/ocultarse la barra
+    var probe = document.createElement("div");
+    probe.style.cssText = "position:fixed;top:0;left:0;width:1px;height:100lvh;visibility:hidden;pointer-events:none";
+    document.body.appendChild(probe);
+    M.ch = Math.max(M.vh, probe.offsetHeight || 0); probe.remove();
+    renderer.setSize(M.vw, M.ch, false);
+    camera.aspect = M.vw / M.ch; camera.updateProjectionMatrix();
+    M.px = M.ch / (2 * camera.position.z * Math.tan(MathUtils.degToRad(camera.fov / 2)));
     var sy = window.scrollY;
     var hdr = document.querySelector(".site-header"); M.header = hdr ? hdr.offsetHeight : 72;
     // móvil del inicio (posición sin transformar, relativa al contenedor sticky)
@@ -158,18 +168,23 @@ import { SCRIPT, measureKeys } from "./journey.js";
 
   /* ---------- bucle ---------- */
   var cur = null, running = false, ready = false, t0 = performance.now(), mouse = { x: 0, y: 0, tx: 0, ty: 0 };
-  var lastOpacity = -1, lastDemo = -1;
+  var lastOpacity = -1, lastDemo = -1, lastNow = 0, vs = null;
 
   function frame(now) {
     if (!running) return;
     requestAnimationFrame(frame);
     if (!ready) return;
-    var sy = window.scrollY, t = (now - t0) / 1000;
+    var dt = Math.min(64, now - (lastNow || now)); lastNow = now;
+    var realY = window.scrollY;
+    // scroll «virtual» amortiguado: escenas y poses avanzan con suavidad aunque la rueda vaya a saltos
+    if (vs === null || Math.abs(realY - vs) > M.vh * 3) vs = realY;
+    vs += (realY - vs) * (1 - Math.pow(1 - .14, dt / 16.67));
+    var sy = vs, t = (now - t0) / 1000;
     var J = window.JANO_PHONE || { tp: 0, tiltX: 0, tiltY: 0, shiftY: 0, tSteps: 0 };
 
     // 1) Inicio
     var tp = J.tp, turn = smoother(clamp(tp, 0, 1));
-    var stickyTop = sy < M.storyTop ? M.storyTop - sy : (sy <= M.storyEnd ? 0 : M.storyEnd - sy);
+    var stickyTop = realY < M.storyTop ? M.storyTop - realY : (realY <= M.storyEnd ? 0 : M.storyEnd - realY);
     var heroA = { x: M.heroX, y: M.heroY + stickyTop + (J.shiftY || 0), h: M.heroH };
     var heroP = {
       ry: lerp(-Math.PI * 1.18, 0, turn) + MathUtils.degToRad(J.tiltY * .9) * tp + Math.sin(t * .6) * .05 * tp,
@@ -231,7 +246,11 @@ import { SCRIPT, measureKeys } from "./journey.js";
     if (wj <= 0 || !j) scr = { a: heroScreen(J), b: null, t: 0 };
     else if (wj < 1 && j.i === 0 && sy <= M.keys[0].y) scr = { a: heroScreen(J), b: SCRIPT[0].screen, t: sstep(.2, .8, wj) };
     else scr = jScreen;
-    if (screen.draw(scr)) screenTex.needsUpdate = true;
+    if (layerA.set(scr.a)) texA.needsUpdate = true;
+    var fade = scr.b ? scr.t : 0;
+    if (scr.b && fade > .002 && layerB.set(scr.b)) texB.needsUpdate = true;
+    model.screenB.visible = fade > .002;
+    model.screenMatB.opacity = fade;
 
     // Inclinación por ratón (sutil, solo escritorio)
     mouse.x += (mouse.tx - mouse.x) * .06; mouse.y += (mouse.ty - mouse.y) * .06;
@@ -242,12 +261,22 @@ import { SCRIPT, measureKeys } from "./journey.js";
       x: A2.x + P.ox * A2.h, y: A2.y + P.oy * A2.h, h: A2.h * P.s,
       ry: P.ry + mouse.x * .12 * tilt + Math.sin(t * .5) * .03 * wj * (1 - wd), rx: P.rx + mouse.y * .08 * tilt, rz: P.rz, z: P.z
     };
+    // Encaje en pantalla: nunca bajo la cabecera ni fuera de los bordes (salvo al llegar a la demo)
+    if (wd < .5) {
+      var ar = DIM.W / H, cz = Math.abs(Math.cos(target.rz)), sz = Math.abs(Math.sin(target.rz));
+      var halfH = target.h / 2 * cz + target.h * ar / 2 * sz, halfW = target.h * ar / 2 * cz + target.h / 2 * sz;
+      var topMin = M.header + 14, botMax = M.vh - 14;
+      var maxH = (botMax - topMin) / 2;
+      if (halfH > maxH && wj > .5) { var f = maxH / halfH; target.h *= f; halfH = maxH; halfW *= f; }
+      if (wj > .5 && j && !(!M.lane && j.b && j.a.sec !== j.b.sec)) target.y = clamp(target.y, topMin + halfH, botMax - halfH);
+      target.x = clamp(target.x, halfW + 8, M.vw - halfW - 8);
+    }
     if (!cur) cur = target;
-    var k3 = wd > .98 ? 1 : .16;                           // en la demo sigue al marco sin retraso
+    var k3 = wd > .98 ? 1 : 1 - Math.pow(1 - .18, dt / 16.67);   // independiente de los Hz de la pantalla
     for (var key2 in target) cur[key2] += (target[key2] - cur[key2]) * k3;
 
     // Coordenadas de pantalla → mundo (plano z = 0)
-    var wx = (cur.x - M.vw / 2) / M.px, wy = -(cur.y - M.vh / 2) / M.px;
+    var wx = (cur.x - M.vw / 2) / M.px, wy = -(cur.y - M.ch / 2) / M.px;
     var sc = cur.h / (H * M.px);
     pivot.position.set(wx, wy, cur.z);
     pivot.rotation.set(cur.rx, cur.ry, cur.rz);
@@ -302,10 +331,16 @@ import { SCRIPT, measureKeys } from "./journey.js";
     }).catch(function () {});
   }
 
-  var resizeT = 0;
+  var resizeT = 0, lastW = window.innerWidth, lastH = window.innerHeight;
   window.addEventListener("resize", function () {
     clearTimeout(resizeT);
-    resizeT = setTimeout(function () { if (ready) { measure(); cur = null; } }, 120);
+    resizeT = setTimeout(function () {
+      if (!ready) return;
+      var w2 = window.innerWidth, h2 = window.innerHeight;
+      // en móvil, la barra del navegador cambia el alto al hacer scroll: no recalcular por eso
+      if (w2 === lastW && Math.abs(h2 - lastH) < 140) return;
+      lastW = w2; lastH = h2; measure();
+    }, 150);
   }, { passive: true });
   window.addEventListener("load", function () { if (ready) measure(); });
   if (finePointer) window.addEventListener("pointermove", function (e) {

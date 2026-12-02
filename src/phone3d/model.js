@@ -47,9 +47,14 @@ export function buildPhone(opts) {
   front.position.z = zFront; body.add(front);
 
   // Pantalla: emisiva, sin reflejos que impidan leerla
-  var screenMat = new MeshPhysicalMaterial({ color: "#000000", emissive: "#ffffff", emissiveIntensity: 1, roughness: .1, metalness: 0, envMapIntensity: 0 });
-  var screen = new Mesh(planarUV(new ShapeGeometry(roundedRect(SCREEN.W, SCREEN.H, R - .06), seg), SCREEN.W, SCREEN.H), screenMat);
+  var screenGeo = planarUV(new ShapeGeometry(roundedRect(SCREEN.W, SCREEN.H, R - .06), seg), SCREEN.W, SCREEN.H);
+  var screenMat = new MeshBasicMaterial({ color: "#ffffff" });
+  var screen = new Mesh(screenGeo, screenMat);
   screen.position.z = zFront + .001; body.add(screen);
+  // capa superior para los fundidos entre escenas (la mezcla la hace la GPU)
+  var screenMatB = new MeshBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0, depthWrite: false });
+  var screenB = new Mesh(screenGeo, screenMatB);
+  screenB.position.z = zFront + .0018; screenB.visible = false; screenB.renderOrder = 2; body.add(screenB);
 
   var island = new Mesh(new ShapeGeometry(roundedRect(.25, .068, .034), 16), new MeshBasicMaterial({ color: "#020306" }));
   island.position.set(0, SCREEN.H / 2 - .065, zFront + .003); body.add(island);
@@ -80,5 +85,5 @@ export function buildPhone(opts) {
   var backLogo = new Mesh(new PlaneGeometry(.36, .36), new MeshPhysicalMaterial({ transparent: true, metalness: .9, roughness: .3, color: "#ffffff", alphaTest: .05 }));
   backLogo.rotation.y = Math.PI; backLogo.position.set(0, -.05, zBack - .0005); backLogo.visible = false; body.add(backLogo);
 
-  return { body: body, screenMat: screenMat, backLogo: backLogo };
+  return { body: body, screenMat: screenMat, screenMatB: screenMatB, screenB: screenB, backLogo: backLogo };
 }

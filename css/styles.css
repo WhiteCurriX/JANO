@@ -686,7 +686,7 @@ html, body { overflow-x: clip; }
    Móvil 3D que acompaña el recorrido (phone3d.js)
    «journey-on»: WebGL disponible y sin movimiento reducido → se reserva sitio para el móvil
    ====================================================================== */
-.phone-gl { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 40; opacity: 0; }
+.phone-gl { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; height: 100lvh; pointer-events: none; z-index: 40; opacity: 0; }
 .has-phone3d .phone3d { visibility: hidden; }
 .is-static .phone-gl { display: none; }
 .phone-slot { display: none; }
