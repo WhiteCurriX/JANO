@@ -153,4 +153,49 @@
   sizeHalves();
   window.addEventListener("resize", sizeHalves);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(sizeHalves);
+
+  /* ---------- Móvil: barra de acciones y carrusel de planes ---------- */
+  var mbar = document.querySelector(".mbar");
+  var mqM = window.matchMedia("(max-width: 760px)");
+  if (mbar) {
+    mbar.hidden = false;
+    var heroEl = document.querySelector(".story") || document.querySelector(".hero");
+    var contactEl = document.getElementById("contacto");
+    var updBar = function () {
+      if (!mqM.matches) { mbar.classList.remove("is-on"); document.body.classList.remove("has-mbar"); return; }
+      document.body.classList.add("has-mbar");
+      var past = heroEl ? heroEl.getBoundingClientRect().top + heroEl.offsetHeight * .35 < 0 || window.scrollY > window.innerHeight * 1.2 : window.scrollY > 400;
+      var inContact = contactEl ? contactEl.getBoundingClientRect().top < window.innerHeight * .75 : false;
+      var on = past && !inContact;
+      mbar.classList.toggle("is-on", on);
+      mbar.setAttribute("aria-hidden", on ? "false" : "true");
+      mbar.querySelectorAll("a").forEach(function (a) { a.tabIndex = on ? 0 : -1; });
+    };
+    var barTick = false;
+    window.addEventListener("scroll", function () { if (!barTick) { barTick = true; requestAnimationFrame(function () { barTick = false; updBar(); }); } }, { passive: true });
+    window.addEventListener("resize", updBar, { passive: true });
+    updBar();
+  }
+  var plansEl = document.querySelector(".plans");
+  if (plansEl) {
+    var cards = plansEl.querySelectorAll(".plan");
+    var dots = document.createElement("div"); dots.className = "plans-dots"; dots.setAttribute("aria-hidden", "true");
+    cards.forEach(function () { dots.appendChild(document.createElement("span")); });
+    plansEl.after(dots);
+    var setDot = function () {
+      var mid = plansEl.scrollLeft + plansEl.clientWidth / 2, best = 0, bd = Infinity;
+      cards.forEach(function (c, i) { var d = Math.abs(c.offsetLeft + c.offsetWidth / 2 - mid); if (d < bd) { bd = d; best = i; } });
+      dots.querySelectorAll("span").forEach(function (d, i) { d.classList.toggle("is-on", i === best); });
+    };
+    plansEl.addEventListener("scroll", function () { requestAnimationFrame(setDot); }, { passive: true });
+    // empieza centrado en el plan destacado
+    var centerFeatured = function () {
+      if (!mqM.matches) return;
+      var f = plansEl.querySelector(".plan--featured");
+      if (f) plansEl.scrollLeft = f.offsetLeft - (plansEl.clientWidth - f.offsetWidth) / 2;
+      setDot();
+    };
+    if (document.readyState === "complete") centerFeatured(); else window.addEventListener("load", centerFeatured);
+    setDot();
+  }
 })();

@@ -168,7 +168,12 @@ import { SCRIPT, measureKeys } from "./journey.js";
 
   /* ---------- bucle ---------- */
   var cur = null, running = false, ready = false, t0 = performance.now(), mouse = { x: 0, y: 0, tx: 0, ty: 0 };
-  var lastOpacity = -1, lastDemo = -1, lastNow = 0, vs = null;
+  var lastOpacity = -1, lastDemo = -1, lastNow = 0, vs = null, mSel = "hero";
+  var SLOTS = ["como", "incluye", "quien", "proceso"];
+  function visib(cy, h) {                                    // fracción del móvil visible bajo la cabecera
+    var top = cy - h / 2, bot = cy + h / 2;
+    return clamp((Math.min(bot, M.vh) - Math.max(top, M.header)) / h, 0, 1);
+  }
 
   function frame(now) {
     if (!running) return;
@@ -241,9 +246,41 @@ import { SCRIPT, measureKeys } from "./journey.js";
     }
     O *= 1 - hand;
 
+    // 4) Móvil: el teléfono va «pegado» a su escenario (inicio, franja de cada bloque o demo).
+    //    Nunca vuela por encima del texto: cambia de escenario cuando el anterior ya casi no se ve.
+    var mScreen = null, glued = null;
+    if (!M.lane) {
+      var cands = [{ k: "hero", a: heroA }];
+      SLOTS.forEach(function (sec) { var r = slotFor(sec); if (r) cands.push({ k: sec, a: r }); });
+      if (demoA) cands.push({ k: "demo", a: demoA });
+      var best = null, curC = null;
+      cands.forEach(function (c) {
+        c.v = visib(c.a.y, c.a.h);
+        if (c.k === mSel) curC = c;
+        if (!best || c.v > best.v) best = c;
+      });
+      if (curC && curC.v >= best.v - .12 && curC.v > .05) best = curC;      // histéresis: sin parpadeos
+      mSel = best.k; glued = best;
+      var vf = sstep(0, .3, best.v);
+      if (best.k === "hero") { A2 = heroA; P = heroP; O = heroO * vf; mScreen = { a: heroScreen(J), b: null, t: 0 }; }
+      else if (best.k === "demo") { A2 = demoA; P = ZERO; O = vf * (1 - hand); mScreen = { a: SCRIPT[SCRIPT.length - 1].screen, b: null, t: 0 }; }
+      else {
+        A2 = best.a; O = vf; P = jPose || ZERO; mScreen = jScreen || null;
+        // si el guion aún no ha llegado a este bloque (o ya lo ha dejado), se muestra su primera (o última) escena
+        if (j) {
+          var si = SLOTS.indexOf(best.k), ja = SLOTS.indexOf(j.a.sec), jb = SLOTS.indexOf((j.b || j.a).sec);
+          var own = SCRIPT.filter(function (k4) { return k4.sec === best.k; });
+          var pick = null;
+          if (own.length && ja !== si) pick = (ja > si || (ja < 0 && jb < 0)) ? own[own.length - 1] : own[0];
+          if (pick) { P = pose(pick.pose); mScreen = { a: pick.screen, b: null, t: 0 }; }
+        }
+      }
+    }
+
     // Pantalla
     var scr;
-    if (wj <= 0 || !j) scr = { a: heroScreen(J), b: null, t: 0 };
+    if (mScreen) scr = mScreen;
+    else if (wj <= 0 || !j) scr = { a: heroScreen(J), b: null, t: 0 };
     else if (wj < 1 && j.i === 0 && sy <= M.keys[0].y) scr = { a: heroScreen(J), b: SCRIPT[0].screen, t: sstep(.2, .8, wj) };
     else scr = jScreen;
     if (layerA.set(scr.a)) texA.needsUpdate = true;
@@ -254,7 +291,7 @@ import { SCRIPT, measureKeys } from "./journey.js";
 
     // Inclinación por ratón (sutil, solo escritorio)
     mouse.x += (mouse.tx - mouse.x) * .06; mouse.y += (mouse.ty - mouse.y) * .06;
-    var tilt = finePointer ? wj * (1 - wd) : 0;
+    var tilt = finePointer && M.lane ? wj * (1 - wd) : 0;
 
     // Suavizado final para un movimiento continuo sin saltos
     var target = {
@@ -262,7 +299,12 @@ import { SCRIPT, measureKeys } from "./journey.js";
       ry: P.ry + mouse.x * .12 * tilt + Math.sin(t * .5) * .03 * wj * (1 - wd), rx: P.rx + mouse.y * .08 * tilt, rz: P.rz, z: P.z
     };
     // Encaje en pantalla: nunca bajo la cabecera ni fuera de los bordes (salvo al llegar a la demo)
-    if (wd < .5) {
+    if (glued && glued.k !== "hero" && glued.k !== "demo") {      // móvil: cabe entero en su franja, también en horizontal
+      var ar0 = DIM.W / H, c0 = Math.abs(Math.cos(target.rz)), s0 = Math.abs(Math.sin(target.rz));
+      target.h = Math.min(target.h, glued.a.h / (c0 + ar0 * s0), (M.vw * .9) / (ar0 * c0 + s0));
+      target.y = glued.a.y; target.x = glued.a.x;
+    }
+    if (wd < .5 && M.lane) {
       var ar = DIM.W / H, cz = Math.abs(Math.cos(target.rz)), sz = Math.abs(Math.sin(target.rz));
       var halfH = target.h / 2 * cz + target.h * ar / 2 * sz, halfW = target.h * ar / 2 * cz + target.h / 2 * sz;
       var topMin = M.header + 14, botMax = M.vh - 14;
@@ -273,7 +315,10 @@ import { SCRIPT, measureKeys } from "./journey.js";
     }
     if (!cur) cur = target;
     var k3 = wd > .98 ? 1 : 1 - Math.pow(1 - .18, dt / 16.67);   // independiente de los Hz de la pantalla
-    for (var key2 in target) cur[key2] += (target[key2] - cur[key2]) * k3;
+    for (var key2 in target) {
+      var kk = glued && (key2 === "x" || key2 === "y" || key2 === "h") ? 1 : k3;   // en móvil la posición va fija a su escenario
+      cur[key2] += (target[key2] - cur[key2]) * kk;
+    }
 
     // Coordenadas de pantalla → mundo (plano z = 0)
     var wx = (cur.x - M.vw / 2) / M.px, wy = -(cur.y - M.ch / 2) / M.px;
