@@ -260,7 +260,7 @@
      PROCESO: la línea dorada avanza con el scroll y enciende cada paso
      ====================================================================== */
   var proc = document.querySelector(".steps[data-progress]");
-  if (proc) {
+  if (proc && !window.ScrollTrigger) {
     var items = proc.querySelectorAll("li");
     var ticking = false;
     var updateProc = function () {
@@ -280,6 +280,15 @@
   if (finePointer && !reduce.matches) {
     document.querySelectorAll(".tilt").forEach(function (el) {
       var raf = 0;
+      if (window.gsap) {                     // con GSAP, el giro comparte motor con el scroll
+        el.addEventListener("pointermove", function (e) {
+          var r = el.getBoundingClientRect();
+          var x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+          gsap.to(el, { rotateX: -y * 7, rotateY: x * 9, transformPerspective: 900, duration: .5, ease: "power3.out", overwrite: "auto" });
+        });
+        el.addEventListener("pointerleave", function () { gsap.to(el, { rotateX: 0, rotateY: 0, duration: .9, ease: "elastic.out(1, .5)", overwrite: "auto" }); });
+        return;
+      }
       el.addEventListener("pointermove", function (e) {
         var r = el.getBoundingClientRect();
         var x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;

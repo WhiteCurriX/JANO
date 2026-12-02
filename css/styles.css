@@ -656,3 +656,28 @@ html, body { overflow-x: clip; }
 .legal .updated { color: var(--text-soft); font-size: var(--fs-300); }
 .legal .other { margin-top: var(--s-7); padding-top: var(--s-5); border-top: 1px solid var(--line); font-size: var(--fs-300); }
 .legal li strong, .legal p strong { color: var(--text); }
+
+/* ======================================================================
+   Coreografía GSAP (solo con .has-gsap: JS cargado y sin movimiento reducido)
+   ====================================================================== */
+.has-gsap .section .mask-title > span { overflow: visible; }
+.has-gsap .section .mask-title > span > span { transform: none; transition: none; }
+.has-gsap .section-head h2 { will-change: transform; }
+.has-gsap .section-head .w, .has-gsap .section-head .l { will-change: transform; }
+/* Cómo funciona: línea y número dibujados por JS */
+.has-gsap .flow li { border-top-color: transparent; }
+.has-gsap .flow li::before { display: none; }
+.flow__line { position: absolute; top: -2px; left: 0; right: 0; height: 2px; background: var(--navy-900); transform-origin: left; }
+.flow__line::after { content: ""; position: absolute; right: 0; top: -3px; width: 8px; height: 8px; border-radius: 50%; background: var(--gold-600); }
+.flow__num { position: absolute; top: -18px; left: 0; z-index: 1; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--navy-900); color: var(--white); font-weight: 800; font-size: var(--fs-300); box-shadow: 0 0 0 6px var(--bg, #FBFAF7); }
+/* Profundidad 3D para piezas, públicos, planes y formulario */
+.has-gsap .pieces, .has-gsap .audience, .has-gsap .plans, .has-gsap .demo, .has-gsap .contact { perspective: 1400px; }
+.has-gsap .tilt { transition: box-shadow .5s var(--ease); }
+.has-gsap .contact__card:not(.is-ready) { transition: none; }
+.has-gsap .plan--featured { box-shadow: 0 40px 80px -40px rgba(217, 119, 6, calc(var(--glow, 0) * .55)), 0 0 0 calc(var(--glow, 0) * 2px) rgba(217, 119, 6, .55); }
+.has-gsap .video__frame, .has-gsap .aud--main, .has-gsap .note-line, .has-gsap .form { will-change: clip-path, transform; }
+.has-gsap .faq details p { will-change: transform, opacity; }
+@media (min-width: 901px) and (min-height: 620px) {
+  .has-gsap #proceso { min-height: 100vh; display: grid; align-content: center; padding-top: calc(var(--header-h) + var(--s-6)); }
+  .has-gsap #proceso .steps h3 { font-size: clamp(1.4rem, 1.2rem + .8vw, 2rem); }
+}
