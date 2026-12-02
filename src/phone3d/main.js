@@ -26,7 +26,8 @@ import { SCRIPT, measureKeys } from "./journey.js";
   var H = DIM.H;
   var mqMobile = window.matchMedia("(max-width: 900px)");
   var finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
-  var lite = (navigator.hardwareConcurrency || 4) <= 4 || mqMobile.matches;
+  // Solo los equipos realmente modestos bajan calidad; un móvil normal se ve a resolución completa
+  var lite = (navigator.hardwareConcurrency || 8) <= 4 && (navigator.deviceMemory || 8) <= 4;
 
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
   function sstep(a, b, x) { var t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }
@@ -44,9 +45,11 @@ import { SCRIPT, measureKeys } from "./journey.js";
   var canvas = document.createElement("canvas");
   canvas.className = "phone-gl"; canvas.setAttribute("aria-hidden", "true");
   var renderer;
-  try { renderer = new WebGLRenderer({ canvas: canvas, antialias: !lite, alpha: true, powerPreference: "high-performance" }); }
+  try { renderer = new WebGLRenderer({ canvas: canvas, antialias: true, alpha: true, powerPreference: "high-performance" }); }
   catch (e) { root.classList.remove("journey-on"); return; }
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, lite ? 1.25 : 1.6));
+  // En móvil el teléfono ocupa poco del lienzo: se puede pintar a 2× para que se vea nítido
+  var dprMax = lite ? 1.5 : (mqMobile.matches ? 2 : 1.75);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, dprMax));
   renderer.outputColorSpace = SRGBColorSpace;
   renderer.toneMapping = NeutralToneMapping;
   renderer.toneMappingExposure = 1.05;
@@ -75,7 +78,7 @@ import { SCRIPT, measureKeys } from "./journey.js";
   var shadow = new Mesh(new PlaneGeometry(1.5, .45), new MeshBasicMaterial({ map: new CanvasTexture(sh), transparent: true, depthWrite: false }));
   shadow.rotation.x = -Math.PI / 2 + .25; scene.add(shadow);
 
-  var screen = createScreen({ width: lite ? 520 : 680, vcfName: "curro-romero-diaz.vcf" });
+  var screen = createScreen({ width: lite ? 600 : 860, vcfName: "curro-romero-diaz.vcf" });
   function layerTex(l) {
     var t2 = new CanvasTexture(l.canvas); t2.colorSpace = SRGBColorSpace;
     t2.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
