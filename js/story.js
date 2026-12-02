@@ -154,6 +154,9 @@
       phone.style.transform = "translate3d(0," + (lerp(40, 0, tp) + shiftY) + "px," + lerp(-120, 0, tp) + "px) rotateY(" + (tiltY * .6 * tp - 8 * (1 - tp)).toFixed(2) + "deg) rotateX(" + (tiltX * .6 * tp) .toFixed(2) + "deg) scale(" + s.toFixed(3) + ")";
     }
 
+    // Datos para el móvil 3D (phone3d.js), si está activo
+    window.JANO_PHONE = { tp: ease(seg(p, .44, .74)), tiltX: tiltX, tiltY: tiltY, shiftY: shiftY, tSteps: tSteps };
+
     // Pasos
     for (var i = 0; i < steps.length; i++) {
       var ts = ease(seg(tSteps, i * .28, i * .28 + .4));
@@ -254,6 +257,19 @@
     };
     if (reduce.addEventListener) reduce.addEventListener("change", handleReduce);
     if (!reduce.matches) start();
+  }
+
+  /* ---------- móvil 3D realista: se carga después, solo con WebGL y movimiento ---------- */
+  if (story && !reduce.matches) {
+    var loadPhone3d = function () {
+      var test = document.createElement("canvas");
+      var gl = test.getContext && (test.getContext("webgl2") || test.getContext("webgl"));
+      if (!gl) return;
+      var sc = document.createElement("script"); sc.src = "js/phone3d.js"; sc.async = true;
+      document.body.appendChild(sc);
+    };
+    var whenIdle = function () { (window.requestIdleCallback || function (f) { setTimeout(f, 200); })(loadPhone3d, { timeout: 1500 }); };
+    if (document.readyState === "complete") whenIdle(); else window.addEventListener("load", whenIdle);
   }
 
   /* ======================================================================
