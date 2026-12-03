@@ -186,7 +186,7 @@ import { SCRIPT, measureKeys } from "./journey.js";
     var realY = window.scrollY;
     // scroll «virtual» amortiguado: escenas y poses avanzan con suavidad aunque la rueda vaya a saltos
     if (vs === null || Math.abs(realY - vs) > M.vh * 3) vs = realY;
-    vs += (realY - vs) * (1 - Math.pow(1 - .09, dt / 16.67));
+    vs += (realY - vs) * (1 - Math.pow(1 - .12, dt / 16.67));
     var sy = vs, t = (now - t0) / 1000;
     var J = window.JANO_PHONE || { tp: 0, tiltX: 0, tiltY: 0, shiftY: 0, tSteps: 0 };
 
@@ -317,7 +317,7 @@ import { SCRIPT, measureKeys } from "./journey.js";
       target.x = clamp(target.x, halfW + 8, M.vw - halfW - 8);
     }
     if (!cur) cur = target;
-    var k3 = wd > .98 ? 1 : 1 - Math.pow(1 - .12, dt / 16.67);   // independiente de los Hz de la pantalla
+    var k3 = wd > .98 ? 1 : 1 - Math.pow(1 - .15, dt / 16.67);   // independiente de los Hz de la pantalla
     for (var key2 in target) {
       var kk = glued && (key2 === "x" || key2 === "y" || key2 === "h") ? 1 : k3;   // en móvil la posición va fija a su escenario
       cur[key2] += (target[key2] - cur[key2]) * kk;

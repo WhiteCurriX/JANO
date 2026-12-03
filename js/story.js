@@ -220,7 +220,7 @@
   function loop() {
     if (!state.running) return;
     readScroll();
-    state.p += (state.target - state.p) * (vertical ? .12 : .08);       // amortiguación suave
+    state.p += (state.target - state.p) * (vertical ? .16 : .1);       // amortiguación suave
     if (Math.abs(state.target - state.p) < .0005) state.p = state.target;
     state.mx += (state.tmx - state.mx) * .08;
     state.my += (state.tmy - state.my) * .08;

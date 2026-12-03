@@ -29,7 +29,7 @@
   var smooth = (function () {
     var api = { stop: function () {}, to: null };
     if (!finePointer) return api;
-    var WHEEL = .55;                                   // cada golpe de rueda recorre ~55 % de lo normal
+    var WHEEL = .72;                                   // cada golpe de rueda recorre ~72 % de lo normal
     var target = window.scrollY, current = target, active = false;
     var max = function () { return document.documentElement.scrollHeight - window.innerHeight; };
     var scrollableAncestor = function (el) {
@@ -51,7 +51,7 @@
     window.addEventListener("scroll", function () { if (!active) target = current = window.scrollY; }, { passive: true });
     gsap.ticker.add(function (time, dt) {
       if (!active) return;
-      var k = 1 - Math.pow(1 - .072, dt / 16.67);           // misma suavidad a 60, 120 o 144 Hz
+      var k = 1 - Math.pow(1 - .09, dt / 16.67);           // misma suavidad a 60, 120 o 144 Hz
       current += (target - current) * k;
       if (Math.abs(target - current) < .5) { current = target; active = false; }
       window.scrollTo({ top: current, behavior: "instant" });
@@ -210,7 +210,7 @@
       var tl = gsap.timeline({
         defaults: { ease: "none" },
         scrollTrigger: pinIt
-          ? { trigger: proc.closest(".section"), start: "top top", end: "+=210%", pin: true, scrub: 1, anticipatePin: 1, onUpdate: function (s) { light(s.progress * 1.04); } }
+          ? { trigger: proc.closest(".section"), start: "top top", end: "+=175%", pin: true, scrub: 1, anticipatePin: 1, onUpdate: function (s) { light(s.progress * 1.04); } }
           : { trigger: proc, start: "top 78%", end: "bottom 55%", scrub: 1, onUpdate: function (s) { light(s.progress); } }
       });
       tl.fromTo(proc, { "--line": 0 }, { "--line": 1, duration: 1 }, 0);
