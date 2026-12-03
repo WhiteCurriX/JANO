@@ -445,7 +445,7 @@ h3 { font-size: var(--fs-500); letter-spacing: -0.01em; }
    18. ESCENA «DE PAPEL A MÓVIL» (scroll storytelling, 3D con CSS)
    El JS escribe la composición en cada fotograma solo con transform/opacity.
    ========================================================================== */
-.story { position: relative; height: 340vh; background: var(--navy-900); }
+.story { position: relative; height: 460vh; background: var(--navy-900); }
 .story__sticky { position: sticky; top: 0; height: 100svh; overflow: hidden; isolation: isolate; }
 .story__bg { position: absolute; inset: 0; z-index: -2; }
 .story__navy { position: absolute; inset: 0; background: radial-gradient(70% 60% at 72% 38%, #1B2747 0%, var(--navy-900) 62%); }
@@ -564,7 +564,7 @@ h3 { font-size: var(--fs-500); letter-spacing: -0.01em; }
 
 /* Escena en móvil y tablet: composición vertical */
 @media (max-width: 900px) {
-  .story { height: 300vh; }
+  .story { height: 420vh; }
   .story__paper { inset: 0 0 50% 0; transform-origin: center top; }
   .story__seam { left: 0; right: 0; top: 50%; bottom: auto; width: auto; height: 2px; margin: -1px 0 0; background: linear-gradient(90deg, var(--gold-600), #F6C26B 50%, var(--gold-600)); }
   .story__grid { grid-template-columns: 1fr; grid-template-rows: 50% 50%; align-items: stretch; padding-top: var(--header-h); }
