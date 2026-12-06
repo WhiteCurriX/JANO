@@ -20,11 +20,11 @@
    ════════════════════════════════════════════════════════════════ */
 var PERFIL = {
   "empresa": "Red Car Sur",
-  "eslogan": "Mecánica, electricidad, chapa y pintura",
+  "eslogan": "Mecánica · Chapa y pintura",
   "logoSVG": "",
   "wordmarkSVG": "",
-  "nombre": "Nicolás",
-  "apellidos": "Viu Guerrero",
+  "nombre": "Red Car Sur",
+  "apellidos": "",
   "cargo": "",
   "telefono": "+34 626 18 26 60",
   "whatsapp": "",
@@ -42,8 +42,10 @@ var PERFIL = {
     "acento": "#DC2626"
   },
   "firma": {
-    "texto": "Tarjeta digital hecha por <b>Jano</b> · ¿Quieres una igual para tu negocio? Escríbele a Curro: <b>600 22 15 22</b>",
-    "enlace": "https://wa.me/34600221522?text=Hola%20Curro%2C%20he%20visto%20la%20tarjeta%20digital%20de%20Red%20Car%20Sur%20y%20quiero%20una%20para%20mi%20negocio"
+    "texto": "¿Quieres una tarjeta digital así para tu negocio?<br>Hecha por <b>Jano</b> · Curro <b>600 22 15 22</b>",
+    "enlace": "",
+    "telefono": "+34 600 22 15 22",
+    "mensaje": "Hola Curro, he visto la tarjeta digital de Red Car Sur y quiero una para mi negocio"
   },
   "foto": "",
   "acabado": "mate"
@@ -108,6 +110,8 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.07;m
 .avatar{flex:none;width:clamp(72px,22vw,92px);aspect-ratio:1;border-radius:50%;object-fit:cover;background:var(--surface-2);
   box-shadow:0 0 0 2px var(--accent),0 0 0 7px color-mix(in oklch,var(--accent) 16%,transparent),0 14px 30px -12px rgba(0,0,0,.6)}
 .avatar[hidden]{display:none}
+.is-negocio .name{font-size:clamp(2.6rem,12vw,3.4rem);letter-spacing:-.035em}
+.is-negocio #emp{font-weight:600;font-size:.82rem;opacity:.8;letter-spacing:.01em}
 .name{font-size:clamp(1.9rem,7.4vw,2.35rem);line-height:1.04;font-weight:800;letter-spacing:-.025em;text-wrap:balance}
 .role{margin-top:var(--s3);display:inline-flex;align-items:center;gap:var(--s2);font-size:.72rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--accent)}
 .role::before{content:"";width:18px;height:1px;background:currentColor}
@@ -166,6 +170,9 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.07;m
 .firma a{color:inherit;text-decoration:none;border-bottom:1px solid color-mix(in oklch,var(--accent) 55%,transparent);padding-bottom:1px;transition:color .2s}
 .firma a:hover{color:var(--ink)}
 .firma b{font-weight:700;color:var(--ink)}
+.firma-btns{display:flex;justify-content:center;gap:var(--s2);margin-top:var(--s3)}
+.firma .firma-btns a{border:1px solid color-mix(in oklch,var(--ink) 18%,transparent);border-radius:999px;padding:8px 16px;font-weight:600;font-size:.74rem;color:var(--ink)}
+.firma .firma-btns a:hover{border-color:var(--accent)}
 .lnk{display:inline-flex;align-items:center;gap:6px;background:none;border:0;color:var(--ink-soft);font:500 .78rem/1 var(--font);cursor:pointer;padding:8px 10px;border-radius:10px;transition:color .2s}
 .lnk:hover{color:var(--ink)}
 .lnk svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -358,8 +365,9 @@ function monogram(letter){return '<svg viewBox="0 0 48 48"><rect x="1" y="1" wid
 $("mark").innerHTML=P.logoSVG||monogram(CORE.initials(P.empresa));
 
 var name=CORE.fullName(P),tel=CORE.digits(P.telefono),wa=CORE.digits(P.whatsapp||P.telefono).replace("+",""),web=CORE.url(P.web),place=CORE.ciudad(P);
-document.title=name+" · "+P.empresa;
-if(P.wordmarkSVG){var e=$("emp");e.innerHTML='<span class="wm">'+P.wordmarkSVG+'</span><span class="sr">'+P.empresa+'</span>';}else $("emp").textContent=P.empresa;$("nm").textContent=name;$("cargo").textContent=P.cargo;
+document.title=name===P.empresa?name:name+" · "+P.empresa;
+var negocio=CORE.fullName(P)===P.empresa;
+if(negocio){$("emp").textContent=P.eslogan||"";document.body.classList.add("is-negocio");}else if(P.wordmarkSVG){var e=$("emp");e.innerHTML='<span class="wm">'+P.wordmarkSVG+'</span><span class="sr">'+P.empresa+'</span>';}else $("emp").textContent=P.empresa;$("nm").textContent=name;$("cargo").textContent=P.cargo;
 
 function link(id,href){var a=$(id);if(href){a.href=href;}else{a.setAttribute("aria-disabled","true");}}
 link("a-tel",tel&&"tel:"+tel);link("a-wa",wa&&"https://wa.me/"+wa);link("a-mail",P.email&&"mailto:"+P.email);
@@ -425,7 +433,11 @@ $("install").addEventListener("click",function(){
 /* Compartir */
 if(P.firma&&P.firma.texto){var fm=$("firma");fm.hidden=false;var fa=document.createElement(P.firma.enlace?"a":"span");
   if(P.firma.enlace){fa.href=P.firma.enlace;fa.target="_blank";fa.rel="noopener";}
-  fa.innerHTML=P.firma.texto;fm.appendChild(fa);}
+  fa.innerHTML=P.firma.texto;fm.appendChild(fa);
+  if(P.firma.telefono){var ft=CORE.digits(P.firma.telefono),fw=ft.replace("+","");
+    var bx=document.createElement("span");bx.className="firma-btns";
+    bx.innerHTML='<a href="tel:'+ft+'">Llamar</a><a href="https://wa.me/'+fw+(P.firma.mensaje?'?text='+encodeURIComponent(P.firma.mensaje):'')+'" target="_blank" rel="noopener">WhatsApp</a>';
+    fm.appendChild(bx);}}
 if(navigator.share){$("share").hidden=false;$("share").addEventListener("click",function(){navigator.share({title:name,text:name+(P.cargo?" · "+P.cargo:"")+" en "+P.empresa,url:here}).catch(function(){});});}
 
 function toast(t){var el=$("toast");el.textContent=t;el.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(function(){el.classList.remove("on");},2800);}
