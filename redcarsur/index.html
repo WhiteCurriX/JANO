@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="robots" content="noindex">
+<link rel="apple-touch-icon" href="icono-180.png">
+<link rel="icon" type="image/png" href="icono-192.png">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Tarjeta digital</title>
 <meta name="theme-color" content="#0F172A">
@@ -41,6 +43,7 @@ var PERFIL = {
     "primario": "#111827",
     "acento": "#DC2626"
   },
+  "icono": "icono-512.png",
   "firma": {
     "texto": "¿Quieres una tarjeta digital así para tu negocio?<br>Hecha por <b>Jano</b> · Curro <b>600 22 15 22</b>",
     "enlace": "",
@@ -413,7 +416,8 @@ drawQR("vcard");
   x.fillStyle=P.marca.primario;x.fillRect(0,0,512,512);x.strokeStyle=P.marca.acento;x.lineWidth=10;
   x.beginPath();x.roundRect?x.roundRect(96,96,320,320,72):x.rect(96,96,320,320);x.stroke();
   x.fillStyle=P.marca.acento;x.font="800 170px 'Plus Jakarta Sans',system-ui,sans-serif";x.textAlign="center";x.textBaseline="middle";x.fillText(CORE.initials(P.empresa),256,268);
-  var icon=c.toDataURL("image/png");
+  // icono propio (archivo PNG junto a la tarjeta) o, si no hay, el generado con la inicial
+  var icon=P.icono?new URL(P.icono,location.href).href:c.toDataURL("image/png");
   var l=document.createElement("link");l.rel="apple-touch-icon";l.href=icon;document.head.appendChild(l);
   var f=document.createElement("link");f.rel="icon";f.href=icon;document.head.appendChild(f);
   var man={name:name+" · "+P.empresa,short_name:P.nombre,start_url:here,scope:here.replace(/[^/]*$/,""),display:"standalone",background_color:P.marca.primario,theme_color:P.marca.primario,icons:[{src:icon,sizes:"512x512",type:"image/png",purpose:"any"}]};
