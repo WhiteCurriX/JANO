@@ -21,17 +21,17 @@ var PERFIL = {
   "whatsapp": "",
   "web": "www.apascide.org",
   "direccion": {
-    "calle": "",
-    "cp": "",
-    "ciudad": "Salteras",
+    "calle": "Centro Santa Ángela de la Cruz, SE-3410",
+    "cp": "41909",
+    "ciudad": "Sevilla",
     "provincia": "Sevilla",
-    "pais": "España"
+    "pais": ""
   },
   "marca": {
     "primario": "#0B3D24",
     "acento": "#D08625"
   },
-  "nota": "Centro de Día y Residencia Santa Ángela de la Cruz (Salteras, Sevilla)",
+  "nota": "Centro de Día y Residencia Santa Ángela de la Cruz",
   "notaTitulo": "Centro",
   "icono": "",
   "firma": null,
@@ -107,6 +107,7 @@ html{font-family:var(--font);-webkit-font-smoothing:antialiased}
 .back .org{margin-top:2.2mm;font-size:6.4pt;font-weight:600;color:var(--muted);letter-spacing:.02em}
 .back ul{list-style:none;margin-top:auto;display:grid;gap:1.25mm}
 .back li{display:flex;align-items:center;gap:1.8mm;font-size:6.9pt;font-weight:500;line-height:1.15;white-space:nowrap}
+.back li.dir{align-items:flex-start}.back li.dir svg{margin-top:.2mm}
 .back li svg{width:2.6mm;height:2.6mm;flex:none;stroke:var(--accent-ink);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .back .qrcol{position:absolute;top:var(--safe);bottom:var(--safe);right:var(--safe);width:24mm;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2mm}
 .back .mini{width:5.4mm;height:5.4mm;color:var(--accent);--logo-ink:var(--ink-on-brand);--logo-accent:var(--accent)}
@@ -299,8 +300,10 @@ function lum(h){return hexRgb(h).map(function(v){v/=255;return v<=.03928?v/12.92
 function isLight(h){return lum(h)>.35;}
 function initials(name){var w=String(name||"").replace(/&/g," ").split(/\s+/).filter(function(x){return x&&/^[A-Za-zÀ-ÿ0-9]/.test(x);});return (w[0]?w[0][0]:"·").toUpperCase();}
 function ciudad(p){var a=p.direccion||{};return [a.calle,[a.cp,a.ciudad].filter(Boolean).join(" "),a.pais].filter(Boolean).join(", ");}
+function dirHTML(p){var a=p.direccion||{},e=function(t){return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/\S*-\S*/g,function(w){return '<span style="white-space:nowrap">'+w+'</span>';});};
+  var l2=[[a.cp,a.ciudad].filter(Boolean).join(" "),a.pais].filter(Boolean).join(", ");return a.calle?e(a.calle)+(l2?"<br>"+e(l2):""):e(l2);}
 function fileName(p){return fullName(p).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"contacto";}
-return {vcard:vcard,digits:digits,url:url,fullName:fullName,isLight:isLight,lum:lum,initials:initials,ciudad:ciudad,fileName:fileName};
+return {vcard:vcard,digits:digits,url:url,fullName:fullName,isLight:isLight,lum:lum,initials:initials,ciudad:ciudad,dirHTML:dirHTML,fileName:fileName};
 })();
 
 (function(){
@@ -336,7 +339,7 @@ var ico={tel:'<path d="M5 4h3.2l1.6 4-2 1.3a11 11 0 0 0 6.9 6.9l1.3-2 4 1.6V19a2
  pin:'<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>'};
 var items=[["tel",P.telefono],["mail",P.email],["web",String(P.web).replace(/^https?:\/\//,"")],["pin",CORE.ciudad(P)]].filter(function(x){return x[1];});
 $("lst").innerHTML=items.map(function(x){return '<li><svg viewBox="0 0 24 24">'+ico[x[0]]+'</svg><span></span></li>';}).join("");
-[].forEach.call($("lst").querySelectorAll("span"),function(s,i){s.textContent=items[i][1];});
+[].forEach.call($("lst").querySelectorAll("span"),function(s,i){if(items[i][0]==="pin"){s.innerHTML=CORE.dirHTML(P);s.parentNode.classList.add("dir");}else s.textContent=items[i][1];});
 
 /* QR vectorial: elige la mayor corrección de errores que mantenga el módulo ≥ 0,33 mm */
 var data=P.qr.contenido==="vcard"?CORE.vcard(P):(P.qr.contenido==="web"?CORE.url(P.web):P.qr.contenido);

@@ -26,11 +26,11 @@ var PERFIL = {
   "whatsapp": "",
   "web": "www.apascide.org",
   "direccion": {
-    "calle": "",
-    "cp": "",
-    "ciudad": "Salteras",
+    "calle": "Centro Santa Ángela de la Cruz, SE-3410",
+    "cp": "41909",
+    "ciudad": "Sevilla",
     "provincia": "Sevilla",
-    "pais": "España"
+    "pais": ""
   },
   "marca": {
     "primario": "#0B3D24",
@@ -53,7 +53,7 @@ var PERFIL = {
       "icono": "heart"
     }
   ],
-  "nota": "Centro de Día y Residencia Santa Ángela de la Cruz (Salteras, Sevilla)",
+  "nota": "Centro de Día y Residencia Santa Ángela de la Cruz",
   "notaTitulo": "Centro",
   "icono": "",
   "firma": null,
@@ -369,8 +369,10 @@ function lum(h){return hexRgb(h).map(function(v){v/=255;return v<=.03928?v/12.92
 function isLight(h){return lum(h)>.35;}
 function initials(name){var w=String(name||"").replace(/&/g," ").split(/\s+/).filter(function(x){return x&&/^[A-Za-zÀ-ÿ0-9]/.test(x);});return (w[0]?w[0][0]:"·").toUpperCase();}
 function ciudad(p){var a=p.direccion||{};return [a.calle,[a.cp,a.ciudad].filter(Boolean).join(" "),a.pais].filter(Boolean).join(", ");}
+function dirHTML(p){var a=p.direccion||{},e=function(t){return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/\S*-\S*/g,function(w){return '<span style="white-space:nowrap">'+w+'</span>';});};
+  var l2=[[a.cp,a.ciudad].filter(Boolean).join(" "),a.pais].filter(Boolean).join(", ");return a.calle?e(a.calle)+(l2?"<br>"+e(l2):""):e(l2);}
 function fileName(p){return fullName(p).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"contacto";}
-return {vcard:vcard,digits:digits,url:url,fullName:fullName,isLight:isLight,lum:lum,initials:initials,ciudad:ciudad,fileName:fileName};
+return {vcard:vcard,digits:digits,url:url,fullName:fullName,isLight:isLight,lum:lum,initials:initials,ciudad:ciudad,dirHTML:dirHTML,fileName:fileName};
 })();
 
 (function(){
@@ -410,7 +412,7 @@ var rows=[["tel","Teléfono",P.telefono,"tel:"+tel],["mail","Email",P.email,"mai
 $("list").innerHTML=rows.filter(function(r){return r[2];}).map(function(r){
   var ext=/^https/.test(r[3])?' target="_blank" rel="noopener"':'';
   return '<li><a class="row" href="'+r[3]+'"'+ext+'><svg viewBox="0 0 24 24">'+ico[r[0]]+'</svg><div><small>'+r[1]+'</small><span></span></div></a></li>';}).join("");
-[].forEach.call($("list").querySelectorAll("span"),function(s,i){s.textContent=rows.filter(function(r){return r[2];})[i][2];});
+[].forEach.call($("list").querySelectorAll("span"),function(s,i){var r=rows.filter(function(r){return r[2];})[i];if(r[0]==="pin")s.innerHTML=CORE.dirHTML(P);else s.textContent=r[2];});
 if(P.nota){var li=document.createElement("li");
   li.innerHTML='<div class="row"><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/></svg><div><small></small><span></span></div></div>';
   li.querySelector("small").textContent=P.notaTitulo||"Nota";li.querySelector("span").textContent=P.nota;$("list").appendChild(li);}
