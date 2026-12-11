@@ -142,6 +142,8 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.07;m
 
 .cta{padding:var(--s4) var(--s5) var(--s5)}
 .links{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:var(--s2);margin-top:var(--s3)}
+.links.odd{grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr))}.links.odd .xl:first-child{grid-column:1/-1}
+.xl svg{flex:none}
 .links[hidden]{display:none}
 .xl{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border-radius:var(--r-md);text-decoration:none;font-weight:700;font-size:.92rem;
   color:var(--ink);border:1.5px solid color-mix(in oklch,var(--accent) 70%,transparent);background:color-mix(in oklch,var(--accent) 10%,transparent);transition:background-color .2s,transform .15s}
@@ -348,7 +350,7 @@ function vcard(p,o){
   if(p.cargo)L.push("TITLE:"+esc(p.cargo));
   if(p.telefono)L.push("TEL;TYPE=CELL,VOICE:"+digits(p.telefono));
   if(p.email)L.push("EMAIL;TYPE=INTERNET,WORK:"+p.email);
-  if(p.web)L.push("URL;TYPE=WORK:"+url(p.web));
+  if(p.web)L.push("URL;TYPE=WORK:"+url(p.web));if(p.linkedin&&o&&o.foto)L.push("X-SOCIALPROFILE;TYPE=linkedin:"+p.linkedin);
   if(a.ciudad||a.pais||a.calle)L.push("ADR;TYPE=WORK:;;"+[esc(a.calle),esc(a.ciudad),esc(a.provincia),esc(a.cp),esc(a.pais)].join(";"));
   if(p.nota&&o&&o.foto){var nl="NOTE:"+esc(p.nota),nf=[nl.slice(0,75)];for(var j=75;j<nl.length;j+=74)nf.push(" "+nl.slice(j,j+74));L.push(nf.join("\r\n"));}
   if(o&&o.foto&&/^data:image\/jpe?g;base64,/.test(p.foto||"")){
@@ -464,8 +466,9 @@ if(P.firma&&P.firma.texto){var fm=$("firma");fm.hidden=false;var fa=document.cre
     fm.appendChild(bx);}}
 if(P.enlaces&&P.enlaces.length){var LI={play:'<circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l6-3.5z"/>',
   heart:'<path d="M12 20s-7-4.4-9-8.6C1.6 8.3 3.5 5 6.7 5c2 0 3.4 1.1 4.3 2.4C11.9 6.1 13.3 5 15.3 5c3.2 0 5.1 3.3 3.7 6.4C19 15.6 12 20 12 20z"/>',
+  linkedin:'<rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M8 10.5V16M8 7.8v.01M11.5 16v-5.5M11.5 13a2.3 2.3 0 0 1 4.5-.6V16"/>',
   link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>'};
-  var lk=$("links");lk.hidden=false;P.enlaces.forEach(function(e){var a=document.createElement("a");a.className="xl";a.href=e.url;a.target="_blank";a.rel="noopener";
+  var lk=$("links");lk.hidden=false;if(P.enlaces.length>2&&P.enlaces.length%2)lk.classList.add("odd");P.enlaces.forEach(function(e){var a=document.createElement("a");a.className="xl";a.href=e.url;a.target="_blank";a.rel="noopener";
     a.innerHTML='<svg viewBox="0 0 24 24">'+(LI[e.icono]||LI.link)+'</svg>';a.appendChild(document.createTextNode(e.texto));lk.appendChild(a);});}
 if(navigator.share){$("share").hidden=false;$("share").addEventListener("click",function(){navigator.share({title:name,text:name+(P.cargo?" · "+P.cargo:"")+" en "+P.empresa,url:here}).catch(function(){});});}
 

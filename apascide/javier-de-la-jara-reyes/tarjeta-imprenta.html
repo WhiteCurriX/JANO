@@ -286,7 +286,7 @@ function vcard(p,o){
   if(p.cargo)L.push("TITLE:"+esc(p.cargo));
   if(p.telefono)L.push("TEL;TYPE=CELL,VOICE:"+digits(p.telefono));
   if(p.email)L.push("EMAIL;TYPE=INTERNET,WORK:"+p.email);
-  if(p.web)L.push("URL;TYPE=WORK:"+url(p.web));
+  if(p.web)L.push("URL;TYPE=WORK:"+url(p.web));if(p.linkedin&&o&&o.foto)L.push("X-SOCIALPROFILE;TYPE=linkedin:"+p.linkedin);
   if(a.ciudad||a.pais||a.calle)L.push("ADR;TYPE=WORK:;;"+[esc(a.calle),esc(a.ciudad),esc(a.provincia),esc(a.cp),esc(a.pais)].join(";"));
   if(p.nota&&o&&o.foto){var nl="NOTE:"+esc(p.nota),nf=[nl.slice(0,75)];for(var j=75;j<nl.length;j+=74)nf.push(" "+nl.slice(j,j+74));L.push(nf.join("\r\n"));}
   if(o&&o.foto&&/^data:image\/jpe?g;base64,/.test(p.foto||"")){
