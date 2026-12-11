@@ -1,0 +1,13 @@
+BEGIN:VCARD
+VERSION:3.0
+N:Díaz Villa;Olga;;;
+FN:Olga Díaz Villa
+ORG:APASCIDE
+TITLE:Directora Centro de Día · Logopeda
+TEL;TYPE=CELL,VOICE:+34687620725
+EMAIL;TYPE=INTERNET,WORK:olgadiaz@apascide.org
+URL;TYPE=WORK:https://www.apascide.org
+ADR;TYPE=WORK:;;;Salteras;Sevilla;;España
+NOTE:Centro de Día y Residencia Santa Ángela de la Cruz (Salteras\, Sevilla
+ )
+END:VCARD

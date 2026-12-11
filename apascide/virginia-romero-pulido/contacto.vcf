@@ -1,0 +1,12 @@
+BEGIN:VCARD
+VERSION:3.0
+N:Romero Pulido;Virginia;;;
+FN:Virginia Romero Pulido
+ORG:APASCIDE
+TITLE:Coordinadora de mañana
+EMAIL;TYPE=INTERNET,WORK:coordinacionmanana@apascide.org
+URL;TYPE=WORK:https://www.apascide.org
+ADR;TYPE=WORK:;;;Salteras;Sevilla;;España
+NOTE:Centro de Día y Residencia Santa Ángela de la Cruz (Salteras\, Sevilla
+ )
+END:VCARD

@@ -1,0 +1,13 @@
+BEGIN:VCARD
+VERSION:3.0
+N:de la Jara Reyes;Javier;;;
+FN:Javier de la Jara Reyes
+ORG:APASCIDE
+TITLE:Responsable de Captación de Fondos
+TEL;TYPE=CELL,VOICE:+34674300965
+EMAIL;TYPE=INTERNET,WORK:javierdelajara@apascide.org
+URL;TYPE=WORK:https://www.apascide.org
+ADR;TYPE=WORK:;;;Salteras;Sevilla;;España
+NOTE:Centro de Día y Residencia Santa Ángela de la Cruz (Salteras\, Sevilla
+ )
+END:VCARD
