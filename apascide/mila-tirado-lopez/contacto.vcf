@@ -1,0 +1,11 @@
+BEGIN:VCARD
+VERSION:3.0
+N:Tirado López;Mila;;;
+FN:Mila Tirado López
+ORG:APASCIDE
+TITLE:Coordinadora de Programas de Andalucía
+TEL;TYPE=CELL,VOICE:+34697435562
+EMAIL;TYPE=INTERNET,WORK:milatirado@apascide.org
+URL;TYPE=WORK:https://www.apascide.org
+ADR;TYPE=WORK:;;Centro Santa Ángela de la Cruz\, SE-3410;Sevilla;Sevilla;41909;
+END:VCARD
