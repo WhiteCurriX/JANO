@@ -211,6 +211,7 @@ dialog::backdrop{background:color-mix(in oklch,black 60%,transparent);backdrop-f
 @media (max-width:400px){ .tag{display:none} }
 @media (min-width:768px){ .wrap{max-width:420px} }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+.credit{display:block;width:max-content;max-width:100%;margin:var(--s4,16px) auto 0;padding:8px 12px;color:var(--ink-soft);font:500 .74rem/1.4 var(--font);text-align:center;text-decoration:none;border-radius:10px;opacity:.85;transition:opacity .2s,color .2s}.credit b{font-weight:700;color:var(--ink)}.credit u{text-decoration:underline;text-underline-offset:2px}.credit:hover,.credit:focus-visible{opacity:1;color:var(--ink)}
 </style>
 </head>
 <body>
@@ -262,6 +263,7 @@ dialog::backdrop{background:color-mix(in oklch,black 60%,transparent);backdrop-f
     <button class="lnk" id="install" type="button"><svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M12 8v6M9 11h6"/></svg>Añadir a pantalla de inicio</button>
     <button class="lnk" id="share" type="button" hidden><svg viewBox="0 0 24 24"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>Compartir</button>
   </div>
+  <a class="credit" href="https://whitecurrix.github.io/JANO/" target="_blank" rel="noopener">Hecho por <b>Curro Romero Díaz</b> con <u>Jano</u></a>
 </main>
 
 <dialog id="dlg" aria-labelledby="dlg-t">
